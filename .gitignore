@@ -1,0 +1,9 @@
+# Godot editor metadata and cache
+godot/.godot/
+
+# Playwright MCP browser test artifacts
+.playwright-mcp/
+
+# OS junk
+.DS_Store
+Thumbs.db
