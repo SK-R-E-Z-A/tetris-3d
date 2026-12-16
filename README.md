@@ -2,6 +2,8 @@
 
 A feature-rich 3D Tetris game built in full 3D with cartoon procedural aesthetics, interactive orbit camera, sound effects, mobile touch controls, and a Laser Gun mechanic.
 
+[![Play in Browser](https://img.shields.io/badge/Play-In_Browser-brightgreen?style=for-the-badge&logo=google-chrome)](https://sk-r-e-z-a.github.io/tetris-3d/)
+
 Available in **two editions**:
 1. **WebGL / Browser Edition** — Powered by Three.js (ES modules, zero external static assets, fully procedural textures).
 2. **Godot 4 Native Edition** — High-performance native build with pre-compiled PC (`.exe`) and Android (`.apk`) binaries.
