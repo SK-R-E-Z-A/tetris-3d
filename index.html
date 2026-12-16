@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>3D Tetris</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #7ec8ff; font-family: 'Trebuchet MS', 'Comic Sans MS', 'Chalkboard SE', sans-serif; color: #3a2a12; }
+        #ui {
+            position: absolute; top: 16px; left: 16px; pointer-events: none;
+            background: rgba(255,255,255,.88); border: 4px solid #3a2a12; border-radius: 22px;
+            padding: 14px 20px 12px; box-shadow: 0 6px 0 rgba(58,42,18,.85), 0 14px 28px rgba(0,0,0,.18);
+        }
+        #ui h1 {
+            margin: 0 0 8px; font-size: 26px; font-weight: 900; letter-spacing: 2px; color: #ff8c42;
+            -webkit-text-stroke: 1.5px #3a2a12; text-shadow: 2px 3px 0 #ffd93d;
+        }
+        .hud { font-size: 16px; font-weight: 800; margin: 4px 0; color: #3a2a12; }
+        #controls { margin-top: 12px; font-size: 12px; font-weight: 700; opacity: .75; line-height: 1.6; color: #3a2a12; }
+        #over {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: rgba(255,255,255,.94); border: 5px solid #3a2a12; border-radius: 28px;
+            padding: 30px 40px; text-align: center; display: none; flex-direction: column; gap: 12px;
+            box-shadow: 0 10px 0 rgba(58,42,18,.85), 0 20px 40px rgba(0,0,0,.25); z-index: 10;
+        }
+        #over h1 {
+            margin: 0; font-size: 36px; font-weight: 900; letter-spacing: 3px; color: #ff5d5d;
+            -webkit-text-stroke: 2px #3a2a12; text-shadow: 3px 4px 0 #ffd93d;
+        }
+        #over p { margin: 0; font-size: 16px; font-weight: 800; color: #3a2a12; }
+        #restart-btn {
+            background: #57c84b; color: #fff; font-size: 18px; font-weight: 900; padding: 12px 28px;
+            border: 4px solid #3a2a12; border-radius: 16px; cursor: pointer;
+            box-shadow: 0 6px 0 #3a2a12; transition: transform 0.1s, box-shadow 0.1s;
+        }
+        #restart-btn:hover { background: #62d854; transform: translateY(-2px); box-shadow: 0 8px 0 #3a2a12; }
+        #restart-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #3a2a12; }
+        #menu {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: rgba(255,255,255,.94); border: 5px solid #3a2a12; border-radius: 28px;
+            padding: 30px 40px; text-align: center; display: flex; flex-direction: column; align-items: center;
+            box-shadow: 0 10px 0 rgba(58,42,18,.85), 0 20px 40px rgba(0,0,0,.25); z-index: 10;
+        }
+        #menu h1 {
+            margin: 0 0 12px; font-size: 38px; font-weight: 900; letter-spacing: 3px; color: #ff8c42;
+            -webkit-text-stroke: 2px #3a2a12; text-shadow: 3px 4px 0 #ffd93d;
+        }
+        #menu p {
+            font-size: 16px; font-weight: 700; margin: 0 0 24px; color: #3a2a12;
+        }
+        #start-btn {
+            background: #57c84b; color: #fff; font-size: 22px; font-weight: 900; padding: 14px 36px;
+            border: 4px solid #3a2a12; border-radius: 18px; cursor: pointer;
+            box-shadow: 0 6px 0 #3a2a12, 0 10px 20px rgba(0,0,0,0.15);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        #start-btn:hover {
+            background: #62d854; transform: translateY(-2px);
+            box-shadow: 0 8px 0 #3a2a12, 0 12px 24px rgba(0,0,0,0.2);
+        }
+        #start-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #3a2a12, 0 4px 10px rgba(0,0,0,0.2);
+        }
+        #top-right-controls {
+            position: absolute; top: 16px; right: 16px; display: flex; gap: 10px; z-index: 20;
+        }
+        .corner-btn {
+            background: rgba(255,255,255,0.9); border: 3px solid #3a2a12; border-radius: 14px;
+            padding: 8px 16px; font-weight: 800; font-size: 14px; cursor: pointer; color: #3a2a12;
+            box-shadow: 0 4px 0 rgba(58,42,18,0.85); transition: transform 0.1s;
+        }
+        .corner-btn:hover { background: #fff; transform: translateY(-2px); }
+        .corner-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(58,42,18,0.85); }
+
+        #touch-controls {
+            position: absolute; bottom: calc(12px + env(safe-area-inset-bottom));
+            left: 12px; right: 12px; z-index: 20;
+            display: none; justify-content: space-between; align-items: end;
+            pointer-events: none; touch-action: manipulation;
+        }
+        #touch-controls.playing { display: flex; }
+        .pad {
+            display: grid; gap: 8px; pointer-events: auto;
+            background: rgba(255,255,255,.6); border: 3px solid #3a2a12;
+            border-radius: 18px; padding: 8px;
+        }
+        .pad span { font-size: 10px; font-weight: 900; letter-spacing: 1px; text-align: center; color: #3a2a12; }
+        #move-pad {
+            grid-template-columns: repeat(3, 52px);
+            grid-template-rows: 18px 52px 52px;
+            width: fit-content;
+        }
+        #action-pad { grid-template-columns: repeat(3, 64px); width: fit-content; grid-template-rows: 18px auto auto 56px; }
+        #move-pad > span:first-child { grid-column: 1 / -1; }
+        #action-pad > span:first-child { grid-column: 1 / -1; }
+        #move-pad .spacer { visibility: hidden; }
+        #move-pad .s-l { grid-column: 1; grid-row: 2; }
+        #move-pad #btn-forward { grid-column: 2; grid-row: 2; }
+        #move-pad .s-r { grid-column: 3; grid-row: 2; }
+        .touch-btn {
+            background: rgba(255,255,255,0.94); border: 3px solid #3a2a12; border-radius: 14px;
+            width: 100%; height: 100%; min-width: 48px; min-height: 48px;
+            font-size: 20px; font-weight: 900; color: #3a2a12; cursor: pointer;
+            box-shadow: 0 4px 0 rgba(58,42,18,0.85); user-select: none;
+            -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+        }
+        .touch-btn small { display: block; font-size: 9px; letter-spacing: .5px; }
+        .touch-btn:active { background: #fff; transform: translateY(2px); box-shadow: 0 2px 0 rgba(58,42,18,0.85); }
+        #btn-drop { background: #57c84b; color: #fff; grid-column: 1 / -1; height: 56px; }
+        #btn-drop:active { background: #62d854; }
+        #move-pad .spacer { visibility: hidden; }
+        @media (max-width: 420px) {
+            #move-pad { grid-template-columns: repeat(3, 46px); grid-template-rows: 18px 46px 46px; }
+            #action-pad { grid-template-columns: repeat(3, 56px); }
+            .touch-btn { font-size: 18px; }
+        }
+        @media (max-width: 900px), (pointer: coarse) {
+            #touch-controls.playing { display: flex; }
+            #ui { max-width: calc(100vw - 190px); padding: 10px 14px 8px; }
+            #ui h1 { font-size: 20px; }
+            .hud { font-size: 13px; }
+            #controls { display: none; }
+            .corner-btn { padding: 6px 10px; font-size: 12px; }
+            #menu { width: min(86vw, 320px); padding: 22px 18px; }
+            #menu h1 { font-size: 30px; }
+            #over { width: min(86vw, 320px); padding: 22px 18px; }
+        }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+        }
+      }
+    </script>
+</head>
+<body>
+    <div id="ui">
+        <h1>3D TETRIS</h1>
+        <div class="hud" id="score">Score: 0</div>
+        <div class="hud" id="highscore">High Score: 0</div>
+        <div class="hud" id="level">Level: 1</div>
+        <div class="hud" id="hold" style="margin-top: 10px;">Hold: None</div>
+        <div class="hud" id="next">Next: None</div>
+        <div id="controls">
+            WASD — move &nbsp; C — hold<br>
+            &larr;&rarr; spin &nbsp; &uarr;&darr; tilt &nbsp; Q/E roll<br>
+            Space hard drop &nbsp; Shift soft drop<br>
+            F — Laser Gun &nbsp; R — restart
+        </div>
+    </div>
+    <div id="top-right-controls">
+        <button id="sound-btn" class="corner-btn">🔊 Sound: ON</button>
+        <button id="exit-btn" class="corner-btn">🏠 Menu</button>
+    </div>
+    <div id="over">
+        <h1>GAME OVER</h1>
+        <p id="final-score"></p>
+        <button id="restart-btn">PLAY AGAIN</button>
+    </div>
+    <div id="menu">
+        <h1>3D TETRIS</h1>
+        <p>Stack blocks in full 3D, clear layers, and use the laser gun!</p>
+        <button id="start-btn">PLAY GAME</button>
+    </div>
+    <div id="touch-controls">
+        <div class="pad" id="move-pad">
+            <span>MOVE</span>
+            <span class="spacer s-l"></span>
+            <button id="btn-forward" class="touch-btn" aria-label="Move away">↑</button>
+            <span class="spacer s-r"></span>
+            <button id="btn-left" class="touch-btn" aria-label="Move left">←</button>
+            <button id="btn-back" class="touch-btn" aria-label="Move toward">↓</button>
+            <button id="btn-right" class="touch-btn" aria-label="Move right">→</button>
+        </div>
+        <div class="pad" id="action-pad">
+            <span>ACTIONS</span>
+            <button id="btn-rotate" class="touch-btn">↻<small>SPIN</small></button>
+            <button id="btn-tilt" class="touch-btn">↕<small>TILT</small></button>
+            <button id="btn-roll" class="touch-btn">⤾<small>ROLL</small></button>
+            <button id="btn-soft" class="touch-btn">▼<small>STEP</small></button>
+            <button id="btn-hold" class="touch-btn">⇄<small>HOLD</small></button>
+            <button id="btn-laser" class="touch-btn">⚡<small>LASER</small></button>
+            <button id="btn-drop" class="touch-btn">⤓ DROP</button>
+        </div>
+    </div>
+    <script type="module" src="./src/main.js?v=11"></script>
+</body>
+</html>
