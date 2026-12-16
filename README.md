@@ -2,7 +2,7 @@
 
 A feature-rich 3D Tetris game built in full 3D with cartoon procedural aesthetics, interactive orbit camera, sound effects, mobile touch controls, and a Laser Gun mechanic.
 
-[![Play in Browser](https://img.shields.io/badge/Play-In_Browser-brightgreen?style=for-the-badge&logo=google-chrome)](https://sk-r-e-z-a.github.io/tetris-3d/)
+[![Play in Browser](https://img.shields.io/badge/Play-In_Browser-brightgreen?style=for-the-badge&logo=google-chrome)](https://sk-r-e-z-a.github.io/tetris-3d/) [![Download](https://img.shields.io/badge/Download-v1.0.0-blue?style=for-the-badge&logo=github)](https://github.com/SK-R-E-Z-A/tetris-3d/releases/tag/v1.0.0)
 
 Available in **two editions**:
 1. **WebGL / Browser Edition** — Powered by Three.js (ES modules, zero external static assets, fully procedural textures).
